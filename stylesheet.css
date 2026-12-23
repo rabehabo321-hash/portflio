@@ -1464,3 +1464,15 @@ body.reveal-ready .reveal-on-scroll.is-visible {
         transition: none !important;
     }
 }
+/* three cards at two-column widths: same width, the third centred under the pair */
+@media (max-width: 1167px) and (min-width: 701px) {
+    .portfolio-content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .portfolio-content > .project-card {
+        flex: 0 0 calc((100% - 26px) / 2);
+    }
+}
