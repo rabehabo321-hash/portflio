@@ -1475,4 +1475,8 @@ body.reveal-ready .reveal-on-scroll.is-visible {
     .portfolio-content > .project-card {
         flex: 0 0 calc((100% - 26px) / 2);
     }
+
+    .portfolio-content .project-details p {
+        min-height: 6.4em;
+    }
 }
