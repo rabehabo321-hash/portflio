@@ -1590,3 +1590,17 @@ html[lang="ar"] .home-content h3:nth-of-type(2) {
         justify-content: center;
     }
 }
+
+
+/* --- phone hero: no ambient band across the top of the photo --- */
+@media (max-width: 700px) {
+    .home {
+        background-image:
+            linear-gradient(110deg, rgba(0, 0, 0, 0.78), transparent 72%),
+            linear-gradient(180deg, rgba(17, 19, 24, 0.42) 0%, rgba(7, 7, 9, 0.5) 62%, rgba(5, 5, 7, 0.65) 100%);
+    }
+
+    .home::before {
+        display: none;
+    }
+}
