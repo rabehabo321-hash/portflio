@@ -1364,3 +1364,102 @@ body.reveal-ready .reveal-on-scroll.is-visible {
         transform: none;
     }
 }
+/* ---------- language toggle ---------- */
+.lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 38px;
+    margin-left: 24px;
+    padding: 0 12px;
+    background: rgba(0, 210, 255, 0.08);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-radius: 6px;
+    color: var(--cyan-accent);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lang-toggle:hover {
+    background: var(--steel-blue);
+    border-color: var(--light-blue);
+    color: var(--light-blue);
+    box-shadow: 0 10px 28px rgba(0, 210, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.lang-toggle:focus-visible {
+    outline: 2px solid var(--light-blue);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+    .lang-toggle {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .lang-toggle {
+        height: 34px;
+        min-width: 44px;
+        font-size: 13px;
+    }
+}
+
+/* ---------- project cards: equal heights, level text, pinned tags and link ---------- */
+.portfolio-content > .project-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.project-preview {
+    aspect-ratio: 1200 / 825;
+}
+
+.project-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.project-details p {
+    flex: 1 1 auto;
+}
+
+.project-details .project-tags {
+    margin-top: 16px;
+}
+
+.project-details .btn-box {
+    margin-top: 18px;
+    align-self: flex-start;
+}
+/* ---------- skills: fill the bars and count the numbers when the section is seen ---------- */
+.Technical-bars .bar .progress-line span {
+    transform: scaleX(0);
+}
+
+.skills-container.skills-visible .Technical-bars .bar .progress-line span {
+    animation: fillBar 1s cubic-bezier(0.22, 0.7, 0.2, 1) forwards;
+}
+
+.skills-container.skills-visible .Technical-bars .bar:nth-child(2) .progress-line span { animation-delay: 0.07s; }
+.skills-container.skills-visible .Technical-bars .bar:nth-child(3) .progress-line span { animation-delay: 0.14s; }
+.skills-container.skills-visible .Technical-bars .bar:nth-child(4) .progress-line span { animation-delay: 0.21s; }
+.skills-container.skills-visible .Technical-bars .bar:nth-child(5) .progress-line span { animation-delay: 0.28s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .Technical-bars .bar .progress-line span {
+        transform: scaleX(1);
+        animation: none !important;
+    }
+    .radial-bars .path {
+        transition: none !important;
+    }
+}
