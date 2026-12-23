@@ -2,7 +2,7 @@ const roleElement = document.querySelector(".home-content .text");
 
 const ROLES = {
     en: ["Frontend Developer", "Web Developer", "Full Stack Developer"],
-    ar: ["مطوّر واجهات أمامية", "مطوّر ويب", "مطوّر Full Stack"]
+    ar: ["مطوّر واجهات", "مطوّر ويب", "مطوّر متكامل"]
 };
 let typedInstance = null;
 
@@ -189,15 +189,8 @@ if (homeSection && canUseParallax) {
     function run() {
         if (reduced.matches) { showFinal(); return; }
 
-        arcs.forEach(function (el, i) {
-            el.style.strokeDasharray = "502";
-            el.style.strokeDashoffset = "502";
-            el.style.transition = "stroke-dashoffset 1s cubic-bezier(.22, .7, .2, 1)";
-        });
-
-        requestAnimationFrame(function () {
-            arcs.forEach(function (el, i) { el.style.strokeDashoffset = finalOffsets[i]; });
-        });
+        var dash = 502;
+        var finalPx = finalOffsets.map(function (v) { return parseFloat(v) || 0; });
 
         var started = null;
         function step(now) {
@@ -205,6 +198,10 @@ if (homeSection && canUseParallax) {
             var t = Math.min(1, (now - started) / 1000);
             var eased = 1 - Math.pow(1 - t, 3);
             numbers.forEach(function (el, i) { el.textContent = Math.round(finals[i] * eased) + "%"; });
+            arcs.forEach(function (el, i) {
+                el.style.strokeDasharray = String(dash);
+                el.style.strokeDashoffset = String(dash + (finalPx[i] - dash) * eased);
+            });
             if (t < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
