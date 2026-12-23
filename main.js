@@ -1,16 +1,28 @@
 const roleElement = document.querySelector(".home-content .text");
 
-if (roleElement && typeof Typed === "function") {
-    new Typed(roleElement, {
-        strings: ["Frontend Developer", "Web Developer", "Full Stack Developer"],
-        typeSpeed: 100,
-        backSpeed: 100,
-        backDelay: 1000,
-        loop: true
-    });
-} else if (roleElement) {
-    roleElement.textContent = "Frontend Developer";
+const ROLES = {
+    en: ["Frontend Developer", "Web Developer", "Full Stack Developer"],
+    ar: ["مطوّر واجهات أمامية", "مطوّر ويب", "مطوّر Full Stack"]
+};
+let typedInstance = null;
+
+function startTyped(lang) {
+    if (!roleElement) return;
+    if (typedInstance && typeof typedInstance.destroy === "function") typedInstance.destroy();
+    if (typeof Typed === "function") {
+        typedInstance = new Typed(roleElement, {
+            strings: ROLES[lang],
+            typeSpeed: 100,
+            backSpeed: 100,
+            backDelay: 1000,
+            loop: true
+        });
+    } else {
+        roleElement.textContent = ROLES[lang][0];
+    }
 }
+
+startTyped("en");
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const revealTargets = document.querySelectorAll(
@@ -112,3 +124,101 @@ if (homeSection && canUseParallax) {
         homeSection.style.removeProperty("--glow-y");
     });
 }
+
+/* ---------- language switch: English by default, Arabic kept in place ---------- */
+(function () {
+    "use strict";
+    var STORE_KEY = "portflio-lang";
+    var button = document.getElementById("lang-toggle");
+    if (!button) return;
+
+    function apply(lang) {
+        var isAr = lang === "ar";
+        document.documentElement.lang = isAr ? "ar" : "en";
+        /* the page stays laid out exactly as it is in English */
+        document.documentElement.dir = "ltr";
+        document.body.dir = "ltr";
+
+        document.querySelectorAll("[data-en]").forEach(function (el) {
+            var value = el.getAttribute(isAr ? "data-ar" : "data-en");
+            if (value === null) return;
+            if (el.tagName === "INPUT") el.value = value;
+            else el.textContent = value;
+        });
+
+        document.querySelectorAll("[data-ph-en]").forEach(function (el) {
+            var value = el.getAttribute(isAr ? "data-ph-ar" : "data-ph-en");
+            if (value !== null) el.placeholder = value;
+        });
+
+        button.textContent = isAr ? "EN" : "AR";
+        button.setAttribute("lang", isAr ? "en" : "ar");
+        button.setAttribute("aria-label", isAr ? "Switch to English" : "Switch to Arabic");
+        startTyped(lang);
+
+        try { localStorage.setItem(STORE_KEY, lang); } catch (error) {}
+    }
+
+    button.addEventListener("click", function () {
+        apply(document.documentElement.lang === "ar" ? "en" : "ar");
+    });
+
+    var saved = "en";
+    try { saved = localStorage.getItem(STORE_KEY) || "en"; } catch (error) {}
+    if (saved === "ar") apply("ar");
+})();
+
+/* ---------- skills: fill the bars and count the numbers when the section is seen ---------- */
+(function () {
+    "use strict";
+    var skills = document.querySelector("#skills");
+    if (!skills) return;
+
+    var numbers = [].slice.call(skills.querySelectorAll(".radial-bar .percentage"));
+    var arcs = [].slice.call(skills.querySelectorAll(".radial-bars .path"));
+    var finals = numbers.map(function (el) { return parseInt(el.textContent, 10) || 0; });
+    var finalOffsets = arcs.map(function (el) { return getComputedStyle(el).strokeDashoffset; });
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function showFinal() {
+        numbers.forEach(function (el, i) { el.textContent = finals[i] + "%"; });
+        arcs.forEach(function (el, i) { el.style.strokeDashoffset = finalOffsets[i]; });
+        skills.classList.add("skills-visible");
+    }
+
+    function run() {
+        if (reduced.matches) { showFinal(); return; }
+
+        arcs.forEach(function (el, i) {
+            el.style.strokeDasharray = "502";
+            el.style.strokeDashoffset = "502";
+            el.style.transition = "stroke-dashoffset 1s cubic-bezier(.22, .7, .2, 1)";
+        });
+
+        requestAnimationFrame(function () {
+            arcs.forEach(function (el, i) { el.style.strokeDashoffset = finalOffsets[i]; });
+        });
+
+        var started = null;
+        function step(now) {
+            if (started === null) started = now;
+            var t = Math.min(1, (now - started) / 1000);
+            var eased = 1 - Math.pow(1 - t, 3);
+            numbers.forEach(function (el, i) { el.textContent = Math.round(finals[i] * eased) + "%"; });
+            if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    if (!("IntersectionObserver" in window)) { showFinal(); return; }
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            run();
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.25 });
+
+    observer.observe(skills);
+})();
