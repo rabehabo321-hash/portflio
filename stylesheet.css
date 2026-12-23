@@ -1525,17 +1525,18 @@ html[lang="ar"] .home-content h3:nth-of-type(2) {
 }
 
 .btn-cv {
-    background: transparent;
+    background: var(--steel-blue);
+    background-image: none;
     color: var(--light-blue);
-    border: 1px solid rgba(0, 210, 255, 0.55);
+    border: 2px solid var(--light-blue);
     box-shadow: none;
     animation-delay: 2.1s;
 }
 
 .btn-cv:hover {
-    background: rgba(0, 210, 255, 0.12);
+    background: var(--light-blue);
     border-color: var(--light-blue);
-    color: var(--light-blue);
+    color: var(--deep-black);
 }
 
 /* --- touch targets: at least 44px tall without moving the layout --- */
@@ -1604,3 +1605,15 @@ html[lang="ar"] .home-content h3:nth-of-type(2) {
         display: none;
     }
 }
+
+
+/* --- professional skills rings: draw from zero when the section is seen --- */
+.skills-container .radial-bars .path {
+    stroke-dashoffset: 502;
+    transition: stroke-dashoffset 1s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.skills-container.skills-visible .radial-bars .path-1 { stroke-dashoffset: 50; }
+.skills-container.skills-visible .radial-bars .path-2 { stroke-dashoffset: 120.48; }
+.skills-container.skills-visible .radial-bars .path-3 { stroke-dashoffset: 20; }
+.skills-container.skills-visible .radial-bars .path-4 { stroke-dashoffset: 75; }
