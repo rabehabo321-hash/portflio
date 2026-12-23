@@ -189,6 +189,7 @@ if (homeSection && canUseParallax) {
     function run() {
         if (reduced.matches) { showFinal(); return; }
 
+        skills.classList.add("skills-visible");
         var dash = 502;
         var finalPx = finalOffsets.map(function (v) { return parseFloat(v) || 0; });
 
@@ -198,10 +199,6 @@ if (homeSection && canUseParallax) {
             var t = Math.min(1, (now - started) / 1000);
             var eased = 1 - Math.pow(1 - t, 3);
             numbers.forEach(function (el, i) { el.textContent = Math.round(finals[i] * eased) + "%"; });
-            arcs.forEach(function (el, i) {
-                el.style.strokeDasharray = String(dash);
-                el.style.strokeDashoffset = String(dash + (finalPx[i] - dash) * eased);
-            });
             if (t < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
@@ -219,3 +216,4 @@ if (homeSection && canUseParallax) {
 
     observer.observe(skills);
 })();
+
