@@ -58,10 +58,40 @@
     background-position:center, center;
 }
 @media (max-width:700px){
-    .home-photo .hp-base{ object-position:70% center; }
+    /* the portrait gets its own band under the text, so nothing is read over his face */
+    .home{
+        flex-direction:column;
+        align-items:stretch;
+        justify-content:flex-start;
+        padding:92px 0 0;
+    }
+    .home-content{
+        padding:0 10%;
+        max-width:none;
+        order:1;
+    }
+    .home-photo{
+        position:relative;
+        inset:auto;
+        order:2;
+        margin-top:14px;
+        width:100%;
+        flex:1 1 auto;
+        min-height:150px;
+        transform:none;
+        transition:none;
+        pointer-events:none;
+        overflow:hidden;
+        -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 15%, #000 86%, transparent 100%);
+        mask-image:linear-gradient(to bottom, transparent 0, #000 15%, #000 86%, transparent 100%);
+    }
+    .home-photo .hp-base{
+        object-position:70% center;
+        transform:scale(2.3);
+        transform-origin:69.5% 23.5%;
+    }
     .home-photo .hp-shade{
-        background-image:
-            linear-gradient(180deg, rgba(17,19,24,.12) 0%, rgba(7,7,9,.24) 62%, rgba(5,5,7,.42) 100%);
+        background-image:linear-gradient(180deg, rgba(7,7,9,.04) 0%, rgba(7,7,9,.16) 70%, rgba(5,5,7,.30) 100%);
         background-position:center;
     }
 }
@@ -349,7 +379,8 @@
   var FS = [
   'precision highp float;',
   'uniform sampler2D uTex, uTex2;',
-  'uniform float uHasMachine, uTime, uPulse, uImgAspect, uAlignX;',
+  'uniform float uHasMachine, uTime, uPulse, uImgAspect, uAlignX, uZoom;',
+  'uniform vec2 uCenter;',
   'uniform vec2 uRes, uPtr;',
   'uniform vec3 uAccent;',
   'varying vec2 vUv;',
@@ -362,6 +393,7 @@
   '}',
   'void main(){',
   '  vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y));',
+  '  uv = uCenter + (uv - uCenter) / uZoom;',
   '  vec3 col = texture2D(uTex, uv).rgb;',
   '  if (uHasMachine > 0.5 && uPulse > 0.001) {',
   '    float bx = uPtr.x + 0.009*sin(vUv.y*26.0 + uTime*2.1) + 0.004*sin(vUv.y*71.0 - uTime*3.4);',
@@ -407,6 +439,8 @@
     pulse: gl.getUniformLocation(prog, 'uPulse'),
     imgAspect: gl.getUniformLocation(prog, 'uImgAspect'),
     alignX: gl.getUniformLocation(prog, 'uAlignX'),
+    zoom: gl.getUniformLocation(prog, 'uZoom'),
+    center: gl.getUniformLocation(prog, 'uCenter'),
     res: gl.getUniformLocation(prog, 'uRes'),
     ptr: gl.getUniformLocation(prog, 'uPtr'),
     accent: gl.getUniformLocation(prog, 'uAccent')
@@ -469,7 +503,10 @@
     gl.uniform2f(U.ptr, ptrX, 0.5);
     gl.uniform1f(U.pulse, pulse);
     gl.uniform1f(U.imgAspect, imgAspect);
-    gl.uniform1f(U.alignX, window.matchMedia('(max-width:700px)').matches ? 0.7 : 1.0);
+    var narrow = window.matchMedia('(max-width:700px)').matches;
+    gl.uniform1f(U.alignX, narrow ? 0.7 : 1.0);
+    gl.uniform1f(U.zoom, narrow ? 2.3 : 1.0);
+    gl.uniform2f(U.center, narrow ? 0.695 : 0.5, narrow ? 0.235 : 0.5);
     gl.uniform3fv(U.accent, accent);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
